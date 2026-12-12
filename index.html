@@ -78,8 +78,9 @@ for(let i=0;i<220;i++){let x=r()*1400,d=Math.abs(x-930);if(d<260)continue;let y=
 }
 function saveCard(){let a=document.createElement('a'),c=document.createElement('canvas');c.width=1080;c.height=1080;let x=c.getContext('2d');x.fillStyle='#092f32';x.fillRect(0,0,1080,1080);x.drawImage($('sky'),0,0,1080,480);x.fillStyle='#baf2d4';x.font='bold 36px Arial';x.fillText('FUTUREYOU AI    /    MY FIVE-YEAR PLAN',60,565);x.fillStyle='white';x.font='72px Georgia';x.fillText(nameValue+' • '+active()[0],60,685,955);x.font='40px Arial';x.fillText($('coverage').textContent+' selected   ·   '+$('hours').value+' hours/week',60,789);x.fillText('Next up   /   '+(missing(active())[0]||'Portfolio project'),60,878);x.fillText('Project   /   '+active()[2],60,967,950);a.download='FutureYou.png';a.href=c.toDataURL();a.click()}
 async function api(route,method='GET',data){
-  const response=await fetch('/api/'+route,{method,headers:{'Content-Type':'application/json','X-Planner':'1'},
-    body:data?JSON.stringify(data):undefined,signal:AbortSignal.timeout(6000)})
+  const host=location.hostname==='futureyou-gowtham.embarko.app'?'https://futureyou-gowtham-api.embarko.app':''
+  const response=await fetch(host+'/api/'+route,{method,credentials:'include',headers:{'Content-Type':'application/json','X-Planner':'1'},
+    body:data?JSON.stringify(data):undefined,signal:AbortSignal.timeout(20000)})
   if(!response.ok)throw Error('Unavailable')
   return response.json()
 }
@@ -91,6 +92,7 @@ async function manage(action){
   try{
     const {plan}=await api('plan',action==='init'?'GET':action,action==='PUT'?settings():undefined)
     if(plan===undefined)throw Error()
+    if(action==='PUT' && !(await api('plan')).plan) throw Error()
     $('storage').hidden=false
     hasPlan=!!plan
     if(action==='GET'&&plan){

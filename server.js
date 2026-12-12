@@ -31,6 +31,18 @@ function createServer(directory) {
     try {
       const route = req.url.split('?')[0]
       const method = req.method
+      const companion = req.headers.origin === 'https://futureyou-gowtham.embarko.app'
+      if (companion && route.startsWith('/api/')) {
+        res.setHeader('Vary','Origin')
+        res.setHeader('Access-Control-Allow-Origin',req.headers.origin)
+        res.setHeader('Access-Control-Allow-Credentials','true')
+        if (method === 'OPTIONS') {
+          res.setHeader('Access-Control-Allow-Methods','GET, POST, PUT, DELETE')
+          res.setHeader('Access-Control-Allow-Headers','Content-Type, X-Planner')
+          res.writeHead(204)
+          return res.end()
+        }
+      }
       const file = files.get(route === '/index.html' ? '/' : route)
       if (file && ['GET','HEAD'].includes(method)) {
         res.writeHead(200, {'Content-Type':file[0]+'; charset=utf-8'})
@@ -42,8 +54,9 @@ function createServer(directory) {
       const token = (req.headers.cookie || '').match(/(?:^|; *)fyplan=([a-f0-9]{64})(?:;|$)/)?.[1]
       const key = value => createHash('sha256').update(value).digest('hex')
       const cookie = (value, ttl) => res.setHeader('Set-Cookie',
-        'fyplan='+value+'; Path=/api; HttpOnly; SameSite=Strict; Max-Age='+ttl+
-        (process.env.NODE_ENV==='production'||req.socket.encrypted||req.headers['x-forwarded-proto']==='https'?'; Secure':''))
+        'fyplan='+value+'; Path=/api; HttpOnly; Max-Age='+ttl+
+        (companion?'; SameSite=None; Secure; Partitioned':'; SameSite=Strict')+
+        (!companion && (process.env.NODE_ENV==='production'||req.socket.encrypted||req.headers['x-forwarded-proto']==='https')?'; Secure':''))
       if (route === '/api/plan' && method === 'GET') {
         const row = token && read.get(key(token), Date.now())
         return send(200,{plan:row ? JSON.parse(row.plan) : null})

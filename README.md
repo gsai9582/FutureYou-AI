@@ -1,6 +1,6 @@
 # FutureYou AI
 
-[Open the original static demo](https://futureyou-gowtham.embarko.app/) · [Watch the one-minute demo](https://www.youtube.com/shorts/F5YzQfGJZd8)
+[Open FutureYou](https://futureyou-gowtham.embarko.app/) | [Full-stack host](https://futureyou-gowtham-api.embarko.app/) | [Watch the demo](https://www.youtube.com/shorts/F5YzQfGJZd8)
 
 FutureYou helps students explore how the skills they already have and the time they can commit each week shape a five-year learning plan.
 
@@ -10,6 +10,8 @@ FutureYou helps students explore how the skills they already have and the time t
 2. Choose ML Engineer, Full Stack Developer, Data Analyst, Cloud Engineer or Product Designer.
 3. Select the skills you already know and adjust your weekly practice hours.
 4. Compare paths, explore each year and download a PNG roadmap card.
+
+5. Save a plan, refresh the page and choose **Restore plan** in the same browser on the same site.
 
 ## How the estimate works
 
@@ -45,10 +47,10 @@ Send `X-Planner: 1` on planner requests. POST and PUT accept JSON up to 4 KB. Ex
 {"role":0,"hours":6,"known":["Python","SQL"],"year":0,"topic":0,"level":"Undergraduate"}
 ```
 
-The first name stays in the tab. Saving writes the other settings to SQLite for 30 days from the last save. An HTTP-only same-site cookie identifies the browser. Clearing cookies loses access. Anyone using that browser profile can restore the plan. There is no account or cross-device sync.
+The first name stays in the tab. Saving writes the other settings to SQLite for 30 days from the last save. An HTTP-only cookie identifies the browser. The competition site uses a partitioned cookie, so saved plans may be separate on the two sites. Clearing cookies loses access. Anyone using that browser profile can restore the plan. There is no account or cross-device sync.
 
 ## Deployment
 
-Run `npm start` on a Node 24 host with HTTPS, set `NODE_ENV=production` and mount a persistent writable directory at `DATA_DIR` (default ./data). The server uses `PORT` or 3000. Use one instance with local SQLite storage. Set request limits at the hosting proxy before opening the save API to public traffic. The original Embarko demo linked above is a separate static deployment.
+Run `npm start` on a Node 24 host with HTTPS, set `NODE_ENV=production` and mount a persistent writable directory at `DATA_DIR` (default ./data). The server uses `PORT` or 3000. Use one instance with local SQLite storage. Set request limits at the hosting proxy before opening the save API to public traffic. The competition URL serves index.html and planner.js. It connects to the full-stack host with credentialed requests. The server allows cross-origin access only from that competition URL. Other deployments use relative API paths. If saving is blocked by browser settings, open the full-stack host directly. Storage on an ephemeral host can reset on redeployment.
 
 Built by Gowtham Sai Garnepudi for the Embarko Student Challenge.
