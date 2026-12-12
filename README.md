@@ -1,6 +1,6 @@
 # FutureYou AI
 
-[Open the career planner](https://futureyou-gowtham.embarko.app/) · [Watch the one-minute demo](https://www.youtube.com/shorts/F5YzQfGJZd8)
+[Open the original static demo](https://futureyou-gowtham.embarko.app/) · [Watch the one-minute demo](https://www.youtube.com/shorts/F5YzQfGJZd8)
 
 FutureYou helps students explore how the skills they already have and the time they can commit each week shape a five-year learning plan.
 
@@ -15,14 +15,40 @@ FutureYou helps students explore how the skills they already have and the time t
 
 Each role has six foundational skills. The planner assumes 36 hours of practice per missing skill and rounds up to the nearest full week. For example, four missing skills at six hours per week give 24 weeks of practice.
 
-The app uses fixed paths and a transparent calculation. It was built with AI assistance and runs entirely in the browser without an AI service. The estimates are illustrative and do not predict employment outcomes.
+The app uses fixed paths and a transparent calculation. It was built with AI assistance and uses a shared JavaScript calculation module in the browser and on the server without an AI service. The estimates are illustrative and do not predict employment outcomes.
 
-## Run locally
+## Run the full app
 
-Download the repository and open `index.html` in a modern browser. No dependencies, server or API keys are required. Profile information stays in the current tab and resets on reload.
+Use Node.js 24 LTS. No external dependencies or API keys are needed.
 
-## Implementation
+```sh
+node server.js
+```
 
-HTML, CSS and vanilla JavaScript. The Canvas API renders the landscape and the downloadable card. To deploy on Embarko, upload `index.html` as a single HTML page.
+Open http://localhost:3000 and choose **Save plan**. After reloading, use **Restore plan** to bring it back or **Delete saved plan** to remove it. Reset only clears the current view. To run the automated checks, use `node --test server.test.js`.
+
+## Backend
+
+The Node HTTP server serves the frontend and uses built-in SQLite. The browser computes instant estimates using `planner.js` and asks the API for a validated preview. Opening the HTML with planner.js alongside it still supports local calculation without saving.
+
+| Method | Route | Purpose |
+| --- | --- | --- |
+| GET | /api/health | Health check |
+| POST | /api/preview | Return five milestones, missing skills and practice estimates without saving |
+| PUT | /api/plan | Save or replace one browser's plan |
+| GET | /api/plan | Retrieve the current browser's plan or null |
+| DELETE | /api/plan | Remove the plan and expire its cookie |
+
+Send `X-Planner: 1` on planner requests. POST and PUT accept JSON up to 4 KB. Example using zero-based role, year and topic indexes:
+
+```json
+{"role":0,"hours":6,"known":["Python","SQL"],"year":0,"topic":0,"level":"Undergraduate"}
+```
+
+The first name stays in the tab. Saving writes the other settings to SQLite for 30 days from the last save. An HTTP-only same-site cookie identifies the browser. Clearing cookies loses access. Anyone using that browser profile can restore the plan. There is no account or cross-device sync.
+
+## Deployment
+
+Run `npm start` on a Node 24 host with HTTPS, set `NODE_ENV=production` and mount a persistent writable directory at `DATA_DIR` (default ./data). The server uses `PORT` or 3000. Use one instance with local SQLite storage. Set request limits at the hosting proxy before opening the save API to public traffic. The original Embarko demo linked above is a separate static deployment.
 
 Built by Gowtham Sai Garnepudi for the Embarko Student Challenge.

@@ -14,36 +14,50 @@
 <article id=map><div class=row><div><small>02 &nbsp; Your roadmap</small><h2 style="margin:0" id=heading></h2></div><button onclick="saveCard()">Save card ↓</button></div>
 <nav id=years aria-label="Roadmap year"></nav><div id=detail aria-live=polite></div>
 <div class=row><b>Skill coverage</b><span id=coverage></span></div><div class=track><div id=bar></div></div><div id=pace aria-live=polite></div></article></div>
-<footer>Built with AI · This planner uses fixed learning paths and an illustrative 36 hours per missing skill. Estimates assume steady practice and do not predict hiring outcomes. Your inputs stay in this tab. &nbsp; <button onclick="location.reload()">Reset demo</button></footer></main>
+<article id="storage" style="margin-top:20px" hidden>
+<h2>Pick up where you left off</h2>
+<p>Save one plan for 30 days in this browser. Saving again replaces it. Your name stays in this tab.</p>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<button class="dark" id="storePlan">Save plan</button>
+<button id="restorePlan" disabled>Restore plan</button>
+<button id="deletePlan" disabled>Delete saved plan</button></div>
+<div role="status" id="notice" style="margin-top:8px"></div></article>
+<footer>Built with AI · This planner uses fixed learning paths and an illustrative 36 hours per missing skill. Estimates assume steady practice and do not predict hiring outcomes. On the server version, settings are sent for estimates and stored only when you save. Reset clears the current view. &nbsp; <button onclick="location.reload()">Reset demo</button></footer></main>
 <dialog id=modal><div class=row><h2 id=title></h2><button onclick="$('modal').close()" aria-label=Close>✕</button></div>
 <form id=details><label for=student>First name</label><input type=text id=student required maxlength=22 value=Maya pattern=".*\S.*"><label for=stage>Education</label><select id=stage><option>Undergraduate</option><option>School student</option><option>Postgraduate</option><option>Graduate</option></select><label for=interest>What interests you?</label><select id=interest><option>Campus life</option><option>Sport</option><option>Music</option><option>Travel</option></select><br><br><button class=dark>Update roadmap →</button></form><div id=compare></div></dialog>
-<script>
+<script src="planner.js"></script><script>
 const $=id=>document.getElementById(id)
-const paths=[
-['ML Engineer','Python,SQL,Statistics,Pandas,Model evaluation,Deployment','predict busy hours','compare a baseline with a trained model','monitor model drift','design a retraining pipeline'],
-['Full Stack Developer','HTML,JavaScript,React,SQL,APIs,Deployment','build a booking tool','test the sign-up flow','add real-time updates','lead a release with rollback tests'],
-['Data Analyst','SQL,Statistics,Excel,Python,Tableau,Storytelling','visualize weekly activity','check for missing data','automate a monthly report','present a decision backed by data'],
-['Cloud Engineer','Linux,Networking,AWS,Python,Docker,Monitoring','host a status page','test recovery from downtime','automate deployments','run a service reliability review'],
-['Product Designer','Research,Figma,Wireframes,Prototyping,Accessibility,Usability testing','prototype a mobile guide','watch three people use it','build an accessible component library','lead a design critique']
-]
-const topics=['campus events','sports matches','live concerts','local tours']
 let known=new Set(['Python','SQL']),year=0,nameValue='Maya',topic=0,level='Undergraduate'
 paths.forEach(p=>$('role').add(new Option(p[0])))
-const active=()=>paths[$('role').selectedIndex],skills=p=>p[1].split(','),missing=p=>skills(p).filter(s=>!known.has(s)),weeks=(p,h=+$('hours').value)=>Math.ceil(missing(p).length*36/h)
+const active=()=>paths[$('role').selectedIndex],missing=p=>skills(p).filter(s=>!known.has(s)),weeks=(p,h=+$('hours').value)=>Math.ceil(missing(p).length*36/h)
 function btn(parent,t,action){let b=document.createElement('button');b.textContent=t;b.onclick=action;$(parent).append(b);return b}
+function settings(){
+  return {role:$('role').selectedIndex,hours:+$('hours').value,known:[...known],year,topic,level}
+}
+let revision=0,timeout
 function render(){
-let p=active(),m=missing(p),h=+$('hours').value,w=weeks(p),n=6-m.length
+  const state=settings(),version=++revision
+  showEstimate(calculate(state))
+  clearTimeout(timeout)
+  if (!$('storage').hidden) timeout=setTimeout(async()=>{
+    try {
+      const result=await api('preview','POST',state)
+      if(version===revision)showEstimate(result)
+    } catch { if(version===revision)$('notice').textContent='Using local estimates. Check your connection before saving.' }
+  },200)
+let p=active(),h=+$('hours').value
 $('intro').textContent=nameValue+', explore a path to becoming a '+p[0]+' with '+h+' hours of practice each week.'
 $('heading').textContent=p[0];$('count').textContent=h+' hrs';$('skills').replaceChildren()
 skills(p).forEach((s,i)=>{let b=btn('skills',(known.has(s)?'✓ ':'+ ')+s,()=>{known.has(s)?known.delete(s):known.add(s);render();$('skills').children[i].focus()});b.setAttribute('aria-pressed',known.has(s))})
 $('years').replaceChildren()
 for(let i=0;i<5;i++){let b=btn('years','Year '+(i+1),()=>{year=i;render();$('years').children[i].focus()});if(i===year){b.className='active';b.setAttribute('aria-current','step')}}
-let first=m.length?'Start with '+m[0]+'. '+(m.length>1?'Then practice '+m.slice(1).join(', ')+'. ':''):'Use your existing skills. '
-let tasks=[first+'For '+topics[topic]+', '+p[2]+'. '+(level==='School student'?'Ask a teacher for feedback.':level==='Graduate'?'Share a short case study with a hiring team.':level==='Postgraduate'?'Document your research question.':'Demo it to a campus club.'),'Use your '+topics[topic]+' project to '+p[3]+'. Record what changed and why.','Work with a teammate to '+p[4]+'. Publish a before-and-after comparison.','Take ownership of a larger project. Your next challenge is to '+p[5]+'.','Mentor a beginner in '+skills(p)[0]+'. Turn your work on '+topics[topic]+' into a portfolio talk for '+p[0]+' roles.']
+}
+function showEstimate({tasks,missing:m,weeks:w,alternativeWeeks}){
+const h=+$('hours').value,n=6-m.length
 $('detail').innerHTML='<h3>'+['Build your first project','Test it with real users','Work with a team','Own a release','Teach what you learned'][year]+'</h3><p>'+tasks[year]+'</p>'
 $('coverage').textContent=n+' of 6 skills';$('bar').style.width=n/6*100+'%'
 let alt=h<19?h+2:h-2
-$('pace').innerHTML=m.length?'<b>'+w+' weeks of foundational practice</b>At '+alt+' hours a week, the same '+m.length*36+' hours would take '+weeks(p,alt)+' weeks. '+(w>52?'Continue this foundation work into the next year.':''):'<b>All six skills selected</b>Test your skills with the project above and ask for feedback.'
+$('pace').innerHTML=m.length?'<b>'+w+' weeks of foundational practice</b>At '+alt+' hours a week, the same '+m.length*36+' hours would take '+alternativeWeeks+' weeks. '+(w>52?'Continue this foundation work into the next year.':''):'<b>All six skills selected</b>Test your skills with the project above and ask for feedback.'
 }
 $('role').onchange=()=>{year=0;render()};$('hours').oninput=render
 function show(edit){$('title').textContent=edit?'Your profile':'Compare paths';$('details').hidden=!edit;$('compare').hidden=edit;$('modal').showModal()}
@@ -63,5 +77,41 @@ c.fillStyle='#ffdb94';c.beginPath();c.moveTo(940,474);c.bezierCurveTo(1080,505,7
 for(let i=0;i<220;i++){let x=r()*1400,d=Math.abs(x-930);if(d<260)continue;let y=695-d*.57+r()*95,h=r()*140+28;c.fillStyle='#082f31';for(let k=0;k<3;k++){c.beginPath();c.moveTo(x,y-h+k*h*.2);c.lineTo(x-h*.15,y-h*.4+k*h*.2);c.lineTo(x+h*.15,y-h*.4+k*h*.2);c.fill()}c.fillRect(x-3,y-5,6,180)}
 }
 function saveCard(){let a=document.createElement('a'),c=document.createElement('canvas');c.width=1080;c.height=1080;let x=c.getContext('2d');x.fillStyle='#092f32';x.fillRect(0,0,1080,1080);x.drawImage($('sky'),0,0,1080,480);x.fillStyle='#baf2d4';x.font='bold 36px Arial';x.fillText('FUTUREYOU AI    /    MY FIVE-YEAR PLAN',60,565);x.fillStyle='white';x.font='72px Georgia';x.fillText(nameValue+' • '+active()[0],60,685,955);x.font='40px Arial';x.fillText($('coverage').textContent+' selected   ·   '+$('hours').value+' hours/week',60,789);x.fillText('Next up   /   '+(missing(active())[0]||'Portfolio project'),60,878);x.fillText('Project   /   '+active()[2],60,967,950);a.download='FutureYou.png';a.href=c.toDataURL();a.click()}
+async function api(route,method='GET',data){
+  const response=await fetch('/api/'+route,{method,headers:{'Content-Type':'application/json','X-Planner':'1'},
+    body:data?JSON.stringify(data):undefined,signal:AbortSignal.timeout(6000)})
+  if(!response.ok)throw Error('Unavailable')
+  return response.json()
+}
+let hasPlan=false
+async function manage(action){
+  if(action==='DELETE'&&!confirm('Delete the saved plan? Your current view will stay open.'))return
+  const buttons=[...$('storage').querySelectorAll('button')]
+  buttons.forEach(b=>b.disabled=true)
+  try{
+    const {plan}=await api('plan',action==='init'?'GET':action,action==='PUT'?settings():undefined)
+    if(plan===undefined)throw Error()
+    $('storage').hidden=false
+    hasPlan=!!plan
+    if(action==='GET'&&plan){
+      $('role').selectedIndex=plan.role
+      $('hours').value=plan.hours
+      known=new Set(plan.known)
+      year=plan.year;topic=plan.topic;level=plan.level
+      render()
+    }
+    $('notice').textContent=action==='DELETE'?'Saved plan deleted.':!plan?'No saved plan yet.':
+      action==='PUT'?'Plan saved for 30 days.':action==='GET'?'Plan restored.':'A saved plan is available.'
+  }catch{
+    $('notice').textContent='Cannot reach the server. Try again.'
+  }finally{
+    $('storePlan').disabled=false
+    $('restorePlan').disabled=$('deletePlan').disabled=!hasPlan
+  }
+}
+$('storePlan').onclick=()=>manage('PUT')
+$('restorePlan').onclick=()=>manage('GET')
+$('deletePlan').onclick=()=>manage('DELETE')
 scene();render()
+if(location.protocol!=='file:')manage('init')
 </script></html>
