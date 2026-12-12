@@ -2,6 +2,17 @@
   "name": "futureyou-ai",
   "private": true,
   "version": "2.0.0",
-  "engines": { "node": ">=22.13" },
-  "scripts": { "start": "node server.js", "test": "node --test server.test.js" }
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "description": "Five-year career planner with a shared browser and Node.js calculator and SQLite storage.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gsai9582/FutureYou-AI.git"
+  },
+  "homepage": "https://futureyou-gowtham.embarko.app/"
 }

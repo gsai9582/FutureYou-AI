@@ -1,6 +1,10 @@
 node_modules/
 data/
 *.sqlite*
+*.log
 .env
 .env.*
-
+coverage/
+.DS_Store
+Thumbs.db
+*.zip

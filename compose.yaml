@@ -1,0 +1,16 @@
+services:
+  planner:
+    build: .
+    ports:
+      - "127.0.0.1:${HOST_PORT:-3000}:3000"
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+    volumes:
+      - plans:/data
+    restart: unless-stopped
+    init: true
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+volumes:
+  plans: {}

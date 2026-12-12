@@ -4,13 +4,14 @@
 
 FutureYou helps students explore how the skills they already have and the time they can commit each week shape a five-year learning plan.
 
+[API examples](API.md) · [Deployment and backups](DEPLOYMENT.md) · [Contributing](CONTRIBUTING.md)
+
 ## Try it
 
 1. Edit the sample profile to choose your education level and interests.
 2. Choose ML Engineer, Full Stack Developer, Data Analyst, Cloud Engineer or Product Designer.
 3. Select the skills you already know and adjust your weekly practice hours.
 4. Compare paths, explore each year and download a PNG roadmap card.
-
 5. Save a plan, refresh the page and choose **Restore plan** in the same browser on the same site.
 
 ## How the estimate works
@@ -24,10 +25,26 @@ The app uses fixed paths and a transparent calculation. It was built with AI ass
 Use Node.js 24 LTS. No external dependencies or API keys are needed.
 
 ```sh
+git clone https://github.com/gsai9582/FutureYou-AI.git
+cd FutureYou-AI
 node server.js
 ```
 
-Open http://localhost:3000 and choose **Save plan**. After reloading, use **Restore plan** to bring it back or **Delete saved plan** to remove it. Reset only clears the current view. To run the automated checks, use `node --test server.test.js`.
+Open http://localhost:3000 and choose **Save plan**. After reloading, use **Restore plan** to bring it back or **Delete saved plan** to remove it. Reset only clears the current view. To run the automated checks, use `node --test`.
+
+You can also run `docker compose up --build --wait` from the project directory. The container uses a named SQLite volume.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  UI["Browser · index.html"] -->|Instant estimate| Rules["Shared planner.js"]
+  UI -->|Preview or saved plan| API["Node.js · server.js"]
+  API -->|Validate and calculate| Rules
+  API -->|Save, restore, delete| DB[("SQLite")]
+```
+
+The frontend renders a roadmap even when the API is offline. A preview validates the same settings on the server. Saving is optional. The [test suite](contract.test.js) covers the HTTP contract and expiry. [Integration tests](server.test.js) cover database restarts and saved plan updates.
 
 ## Backend
 
