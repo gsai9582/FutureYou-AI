@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>FutureYou AI • Career planner</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f2;color:#173933;font:15px/1.5 "Segoe UI",Arial,sans-serif}header,main,footer{max-width:1190px;margin:auto;padding:0 24px}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:10px}header{height:82px}strong{font-size:22px;letter-spacing:-1px}strong i{font:700 11px Arial;background:#c6f4dc;border-radius:6px;padding:4px;vertical-align:middle}button,select,input{font:inherit;color:inherit;accent-color:#147665}button,select,input[type=text]{border:1px solid #d8e1da;background:white;border-radius:12px;padding:10px 15px;font-weight:600;cursor:pointer}button:hover{background:#dcf6e7;color:#143f33}button:focus-visible{outline:3px solid #eea83e}.dark{background:#144f44;color:white;border-color:transparent}.hero{position:relative;overflow:hidden;border-radius:26px;background:#092f32;color:white;padding:42px 44px;isolation:isolate}.hero canvas{position:absolute;right:0;top:0;width:75%;height:100%;z-index:-2}.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#092f32 25%,transparent 68%);z-index:-1}small{font-size:11px;letter-spacing:1.65px;text-transform:uppercase;font-weight:700;color:#47796b}.hero small{color:#abebcf}h1{font:normal clamp(40px,5vw,66px)/1.03 Georgia;margin:16px 0;letter-spacing:-2px}em{color:#baf2d4}.hero p{color:#d9ede6;max-width:370px}.hero button{background:#c1f5d8;color:#103d32;border:0;margin-top:8px;padding:13px 21px}.grid{display:grid;grid-template-columns:330px 1fr;gap:22px;margin-top:22px}article,dialog{background:white;padding:26px;border:1px solid #e1e6de;border-radius:22px;min-width:0;color:inherit}h2,h3,p{margin:0 0 12px}h2{font-size:22px;letter-spacing:-.7px}h3{font-size:19px}label{display:block;margin:17px 0 6px;font-weight:600;font-size:14px}select,input{width:100%}input[type=range]{margin:10px 0}#skills{display:flex;flex-wrap:wrap;gap:6px}#skills button{font-size:13px;border-radius:30px;padding:6px 10px}button[aria-pressed=true]{background:#dbf5e8;border-color:#a5dfc4;color:#145741}nav{margin:18px 0;background:#eef3ef;border-radius:13px;padding:5px;gap:3px}nav button{flex:1;background:transparent;border:0;padding:10px 2px;font-size:14px}nav button.active{background:#155647;color:white}#detail{border-left:3px solid #e7b65f;padding-left:17px;margin:24px 0}p,footer{color:#536c65}.track{height:7px;background:#e8efeb;border-radius:9px;margin:12px 0 20px}.track div{height:100%;background:#279a79;border-radius:9px}footer{padding-block:25px;font-size:13px}dialog{width:min(450px,94vw)}dialog::backdrop{background:#08262199}#compare button{display:block;width:100%;text-align:left;margin:9px 0}#compare span{font-size:14px;color:#587469;display:block}a{color:inherit}#pace{background:#f3f7ef;padding:16px;border-radius:14px;font-size:14px}#pace b{display:block;font-size:17px;margin-bottom:6px}
+@media(max-width:760px){header,main,footer{padding-inline:14px}header{height:69px}header button{font-size:13px;padding:9px}strong{font-size:19px}.grid{grid-template-columns:1fr;gap:13px;margin-top:13px}.hero{padding:24px 21px 155px}.hero canvas{height:62%;width:100%;top:auto;bottom:0}.hero:before{background:linear-gradient(#092f32 38%,transparent 75%)}.hero p{font-size:14px}article{padding:19px}h2{font-size:20px}nav button{font-size:12px}.row button{font-size:13px;padding:8px}small{font-size:10px}}
+</style>
+<header><strong>◈ FutureYou <i>AI</i></strong><button onclick="openProfile()" id=profile>Edit profile</button></header>
+<main><section class=hero><canvas id=sky width=1400 height=620></canvas><small>✦ &nbsp; Five-year career simulator</small><h1>Meet your<br><em>future self.</em></h1><p id=intro></p><button onclick="comparePaths()">Compare paths &nbsp; ↗</button></section>
+<div class=grid><article><small>01 &nbsp; Your starting point</small><h2>Shape your path</h2>
+<label for=role>Career goal</label><select id=role></select>
+<label for=hours>Weekly practice <b style="float:right" id=count></b></label><input type=range min=2 max=20 value=6 id=hours>
+<label>Skills you already have</label><div id=skills></div>
+<p style="font-size:13px;margin:12px 0 0">Select a skill to add or remove it.</p></article>
+<article id=map><div class=row><div><small>02 &nbsp; Your roadmap</small><h2 style="margin:0" id=heading></h2></div><button onclick="saveCard()">Save card ↓</button></div>
+<nav id=years aria-label="Roadmap year"></nav><div id=detail aria-live=polite></div>
+<div class=row><b>Skill coverage</b><span id=coverage></span></div><div class=track><div id=bar></div></div><div id=pace aria-live=polite></div></article></div>
+<footer>Built with AI · This planner uses fixed learning paths and an illustrative 36 hours per missing skill. Estimates assume steady practice and do not predict hiring outcomes. Your inputs stay in this tab. &nbsp; <button onclick="location.reload()">Reset demo</button></footer></main>
+<dialog id=modal><div class=row><h2 id=title></h2><button onclick="$('modal').close()" aria-label=Close>✕</button></div>
+<form id=details><label for=student>First name</label><input type=text id=student required maxlength=22 value=Maya pattern=".*\S.*"><label for=stage>Education</label><select id=stage><option>Undergraduate</option><option>School student</option><option>Postgraduate</option><option>Graduate</option></select><label for=interest>What interests you?</label><select id=interest><option>Campus life</option><option>Sport</option><option>Music</option><option>Travel</option></select><br><br><button class=dark>Update roadmap →</button></form><div id=compare></div></dialog>
+<script>
+const $=id=>document.getElementById(id)
+const paths=[
+['ML Engineer','Python,SQL,Statistics,Pandas,Model evaluation,Deployment','predict busy hours','compare a baseline with a trained model','monitor model drift','design a retraining pipeline'],
+['Full Stack Developer','HTML,JavaScript,React,SQL,APIs,Deployment','build a booking tool','test the sign-up flow','add real-time updates','lead a release with rollback tests'],
+['Data Analyst','SQL,Statistics,Excel,Python,Tableau,Storytelling','visualize weekly activity','check for missing data','automate a monthly report','present a decision backed by data'],
+['Cloud Engineer','Linux,Networking,AWS,Python,Docker,Monitoring','host a status page','test recovery from downtime','automate deployments','run a service reliability review'],
+['Product Designer','Research,Figma,Wireframes,Prototyping,Accessibility,Usability testing','prototype a mobile guide','watch three people use it','build an accessible component library','lead a design critique']
+]
+const topics=['campus events','sports matches','live concerts','local tours']
+let known=new Set(['Python','SQL']),year=0,nameValue='Maya',topic=0,level='Undergraduate'
+paths.forEach(p=>$('role').add(new Option(p[0])))
+const active=()=>paths[$('role').selectedIndex],skills=p=>p[1].split(','),missing=p=>skills(p).filter(s=>!known.has(s)),weeks=(p,h=+$('hours').value)=>Math.ceil(missing(p).length*36/h)
+function btn(parent,t,action){let b=document.createElement('button');b.textContent=t;b.onclick=action;$(parent).append(b);return b}
+function render(){
+let p=active(),m=missing(p),h=+$('hours').value,w=weeks(p),n=6-m.length
+$('intro').textContent=nameValue+', explore a path to becoming a '+p[0]+' with '+h+' hours of practice each week.'
+$('heading').textContent=p[0];$('count').textContent=h+' hrs';$('skills').replaceChildren()
+skills(p).forEach((s,i)=>{let b=btn('skills',(known.has(s)?'✓ ':'+ ')+s,()=>{known.has(s)?known.delete(s):known.add(s);render();$('skills').children[i].focus()});b.setAttribute('aria-pressed',known.has(s))})
+$('years').replaceChildren()
+for(let i=0;i<5;i++){let b=btn('years','Year '+(i+1),()=>{year=i;render();$('years').children[i].focus()});if(i===year){b.className='active';b.setAttribute('aria-current','step')}}
+let first=m.length?'Start with '+m[0]+'. '+(m.length>1?'Then practice '+m.slice(1).join(', ')+'. ':''):'Use your existing skills. '
+let tasks=[first+'For '+topics[topic]+', '+p[2]+'. '+(level==='School student'?'Ask a teacher for feedback.':level==='Graduate'?'Share a short case study with a hiring team.':level==='Postgraduate'?'Document your research question.':'Demo it to a campus club.'),'Use your '+topics[topic]+' project to '+p[3]+'. Record what changed and why.','Work with a teammate to '+p[4]+'. Publish a before-and-after comparison.','Take ownership of a larger project. Your next challenge is to '+p[5]+'.','Mentor a beginner in '+skills(p)[0]+'. Turn your work on '+topics[topic]+' into a portfolio talk for '+p[0]+' roles.']
+$('detail').innerHTML='<h3>'+['Build your first project','Test it with real users','Work with a team','Own a release','Teach what you learned'][year]+'</h3><p>'+tasks[year]+'</p>'
+$('coverage').textContent=n+' of 6 skills';$('bar').style.width=n/6*100+'%'
+let alt=h<19?h+2:h-2
+$('pace').innerHTML=m.length?'<b>'+w+' weeks of foundational practice</b>At '+alt+' hours a week, the same '+m.length*36+' hours would take '+weeks(p,alt)+' weeks. '+(w>52?'Continue this foundation work into the next year.':''):'<b>All six skills selected</b>Test your skills with the project above and ask for feedback.'
+}
+$('role').onchange=()=>{year=0;render()};$('hours').oninput=render
+function show(edit){$('title').textContent=edit?'Your profile':'Compare paths';$('details').hidden=!edit;$('compare').hidden=edit;$('modal').showModal()}
+function openProfile(){$('student').value=nameValue;$('interest').selectedIndex=topic;$('stage').value=level;show(true)}
+$('details').onsubmit=e=>{e.preventDefault();nameValue=$('student').value.trim();topic=$('interest').selectedIndex;level=$('stage').value;year=0;$('modal').close();render()}
+function comparePaths(){$('compare').innerHTML='<p>Based on your selected skills and weekly practice. Choose a path to explore it.</p>';[...paths].sort((a,b)=>weeks(a)-weeks(b)).forEach(p=>{let b=btn('compare',p[0],()=>{$('role').selectedIndex=paths.indexOf(p);year=0;render();$('modal').close();$('map').scrollIntoView({behavior:'smooth'})});b.innerHTML+='<span>'+missing(p).length+' skills to learn · '+weeks(p)+' weeks</span>'});show(false)}
+function scene(){
+let c=$('sky').getContext('2d'),seed=19,r=()=>((seed=seed*16807%2147483647)/2147483647),g=c.createLinearGradient(0,0,0,540)
+;['#09323c','#216465','#f8ba79','#fcdf9c'].forEach((v,i)=>g.addColorStop(i/3,v));c.fillStyle=g;c.fillRect(0,0,1400,620)
+for(let i=0;i<170;i++){c.fillStyle='#fff9';c.fillRect(r()*1400,r()*230,2,2)}
+function circle(x,y,r,color){c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=color;c.fill()}
+for(let i=7;i>0;i--)circle(930,260,92+i*17,'#ffdc8610');circle(930,260,92,'#fff2bd')
+for(let j=0;j<4;j++){let a=['#668c80','#396e69','#205455','#0d393b'][j];c.fillStyle=a;c.beginPath();c.moveTo(0,620)
+for(let x=0;x<=1400;x+=4){let y=345+j*57-Math.abs(x-930)*.36+31*Math.sin(x/76+j*2)+10*Math.sin(x/23)+r()*8;c.lineTo(x,y)}
+c.lineTo(1400,620);c.fill()}
+c.fillStyle='#ffdb94';c.beginPath();c.moveTo(940,474);c.bezierCurveTo(1080,505,710,524,1070,553);c.quadraticCurveTo(1220,580,1010,620);c.lineTo(780,620);c.bezierCurveTo(1330,537,553,562,940,474);c.fill()
+for(let i=0;i<220;i++){let x=r()*1400,d=Math.abs(x-930);if(d<260)continue;let y=695-d*.57+r()*95,h=r()*140+28;c.fillStyle='#082f31';for(let k=0;k<3;k++){c.beginPath();c.moveTo(x,y-h+k*h*.2);c.lineTo(x-h*.15,y-h*.4+k*h*.2);c.lineTo(x+h*.15,y-h*.4+k*h*.2);c.fill()}c.fillRect(x-3,y-5,6,180)}
+}
+function saveCard(){let a=document.createElement('a'),c=document.createElement('canvas');c.width=1080;c.height=1080;let x=c.getContext('2d');x.fillStyle='#092f32';x.fillRect(0,0,1080,1080);x.drawImage($('sky'),0,0,1080,480);x.fillStyle='#baf2d4';x.font='bold 36px Arial';x.fillText('FUTUREYOU AI    /    MY FIVE-YEAR PLAN',60,565);x.fillStyle='white';x.font='72px Georgia';x.fillText(nameValue+' • '+active()[0],60,685,955);x.font='40px Arial';x.fillText($('coverage').textContent+' selected   ·   '+$('hours').value+' hours/week',60,789);x.fillText('Next up   /   '+(missing(active())[0]||'Portfolio project'),60,878);x.fillText('Project   /   '+active()[2],60,967,950);a.download='FutureYou.png';a.href=c.toDataURL();a.click()}
+scene();render()
+</script></html>
