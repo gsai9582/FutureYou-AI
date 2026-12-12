@@ -1,0 +1,26 @@
+name: FutureYou checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm test
+      - run: docker compose config --quiet
+      - name: Test the container with persistent storage
+        run: |
+          docker compose up --build --wait --wait-timeout 90
+          curl -fsS http://127.0.0.1:3000/api/health
+          curl -fsS -c "$RUNNER_TEMP/cookies" -X PUT -H 'X-Planner: 1' -H 'Content-Type: application/json' --data @example-plan.json http://127.0.0.1:3000/api/plan
+          docker compose up --force-recreate --wait --wait-timeout 90
+          curl -fsS -b "$RUNNER_TEMP/cookies" -H 'X-Planner: 1' http://127.0.0.1:3000/api/plan | jq -e '.plan.hours == 6'
+      - if: always()
+        run: docker compose down
